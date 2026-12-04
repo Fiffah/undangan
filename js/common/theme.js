@@ -3,13 +3,13 @@ import { storage } from './storage.js';
 export const theme = (() => {
 
     const themeColors = {
-        '#000000': '#ffffff',
-        '#ffffff': '#000000',
-        '#212529': '#f8f9fa',
-        '#f8f9fa': '#212529'
+        '#3a2f3d': '#fff6e5',
+        '#fff6e5': '#3a2f3d',
+        '#2f3b52': '#cfe0f5',
+        '#cfe0f5': '#2f3b52'
     };
-    const themeLight = ['#ffffff', '#f8f9fa'];
-    const themeDark = ['#000000', '#212529'];
+    const themeLight = ['#fff6e5', '#cfe0f5'];
+    const themeDark = ['#3a2f3d', '#2f3b52'];
 
     let isAuto = false;
 

@@ -26,10 +26,26 @@ export const audio = (() => {
 
         try {
             audioEl = new Audio(await cache('audio').withForceCache().get(url, progress.getAbort()));
-            audioEl.loop = true;
             audioEl.muted = false;
             audioEl.autoplay = false;
             audioEl.controls = false;
+
+            // Detik awal lagu (data-audio-start), misal untuk melewati intro/podcast.
+            const start = parseFloat(document.body.getAttribute('data-audio-start') ?? '0') || 0;
+            audioEl.loop = start <= 0;
+
+            if (start > 0) {
+                audioEl.preload = 'auto';
+                audioEl.addEventListener('loadedmetadata', () => {
+                    audioEl.currentTime = start;
+                }, { once: true });
+
+                // Saat lagu selesai, ulang dari detik awal (bukan dari 0).
+                audioEl.addEventListener('ended', () => {
+                    audioEl.currentTime = start;
+                    audioEl.play().catch(() => {});
+                });
+            }
 
             progress.complete('audio');
         } catch {
