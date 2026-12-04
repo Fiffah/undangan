@@ -23,11 +23,17 @@
             </div>
 
             <div class="col-md-6">
-                <label class="form-label fw-semibold" for="names">Daftar tamu</label>
+                <div class="d-flex justify-content-between align-items-end gap-2 mb-2">
+                    <label class="form-label fw-semibold m-0" for="names">Daftar tamu</label>
+                    <label class="btn btn-success btn-sm m-0" for="file">Import Excel / CSV</label>
+                    <input type="file" id="file" class="d-none" accept=".xlsx,.xls,.csv,.ods">
+                </div>
+                <div class="small mb-2" id="fileInfo" hidden></div>
                 <textarea class="form-control font-monospace" id="names" rows="12"
                     placeholder="Satu tamu per baris.&#10;Nomor HP boleh ditambah setelah koma (untuk kirim WA langsung):&#10;&#10;Bapak Budi Santoso, 0812-3456-7890&#10;Ibu Siti dan Keluarga&#10;Teman Kantor"></textarea>
-                <div class="form-text">Format: <code>Nama</code> atau <code>Nama, nomor HP</code>. Baris kosong
-                    diabaikan.</div>
+                <div class="form-text">Format: <code>Nama</code> atau <code>Nama, nomor HP</code>. Bisa juga salin
+                    langsung 1–2 kolom (Nama, Nomor) dari Excel/Google Sheets lalu tempel di sini. Baris judul
+                    "Nama" dan baris kosong diabaikan.</div>
             </div>
 
             <div class="col-md-6">
@@ -60,6 +66,7 @@
         </div>
     </main>
 
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script>
         const DEFAULT_MSG = `Assalamualaikum Warahmatullahi Wabarakatuh
 
@@ -120,11 +127,24 @@ Olik & Erna`;
             const tpl = $('msg').value;
             const seen = new Map();
 
-            result = $('names').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line) => {
-                const i = line.lastIndexOf(',');
-                const hasPhone = i > -1 && /\d{6,}/.test(line.slice(i + 1));
-                const name = (hasPhone ? line.slice(0, i) : line).trim().replace(/\s+/g, ' ');
-                const phone = hasPhone ? normalizePhone(line.slice(i + 1)) : '';
+            result = $('names').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+                .filter((l) => !/^(nama|name)(\s*[\t,].*)?$/i.test(l)).map((line) => {
+                // Tempelan dari Excel/Google Sheets memisahkan kolom dengan tab: Nama<TAB>Nomor.
+                let rawName = line;
+                let rawPhone = '';
+                if (line.includes('\t')) {
+                    const cols = line.split('\t').map((c) => c.trim());
+                    rawName = cols[0];
+                    rawPhone = cols.slice(1).find((c) => /\d{6,}/.test(c.replace(/\D/g, ''))) ?? '';
+                } else {
+                    const i = line.lastIndexOf(',');
+                    if (i > -1 && /\d{6,}/.test(line.slice(i + 1).replace(/\D/g, ''))) {
+                        rawName = line.slice(0, i);
+                        rawPhone = line.slice(i + 1);
+                    }
+                }
+                const name = rawName.trim().replace(/\s+/g, ' ');
+                const phone = normalizePhone(rawPhone);
                 const link = base + '?to=' + encodeURIComponent(name);
                 const text = tpl.split('{nama}').join(name).split('{link}').join(link);
                 const wa = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
@@ -193,6 +213,70 @@ Olik & Erna`;
         };
 
         $('gen').onclick = generate;
+
+        // Import Excel/CSV: cari kolom "Nama" dan kolom nomor HP dari baris judul.
+        // Tanpa baris judul: kolom pertama = nama, kolom kedua = nomor.
+        const rowsToLines = (rows) => {
+            const cell = (v) => (v === null || v === undefined ? '' : String(v).trim());
+            rows = rows.map((r) => r.map(cell)).filter((r) => r.some(Boolean));
+            if (rows.length === 0) return { lines: [], note: 'File kosong.' };
+
+            // Baris judul tabel boleh tidak di baris 1 (misal ada judul "DAFTAR UNDANGAN" di atasnya).
+            const isNameHead = (h) => /\b(nama|name|tamu|guest)\b/.test(h) && h.length <= 30;
+            const headIdx = rows.slice(0, 10).findIndex((r) => r.some((c) => isNameHead(c.toLowerCase())));
+            const hasHeader = headIdx > -1;
+            const head = (hasHeader ? rows[headIdx] : rows[0]).map((h) => h.toLowerCase());
+            let nameCol = head.findIndex(isNameHead);
+            let phoneCol = head.findIndex((h) => /(hp|telp|telepon|phone|whatsapp|\bwa\b|nomor|no\.?\s*hp|kontak)/.test(h));
+
+            if (!hasHeader) {
+                nameCol = 0;
+                phoneCol = rows[0].length > 1 ? 1 : -1;
+            } else {
+                rows = rows.slice(headIdx + 1);
+            }
+
+            const lines = rows
+                .map((r) => [r[nameCol] ?? '', phoneCol > -1 ? (r[phoneCol] ?? '') : ''])
+                .filter(([n]) => n)
+                .map(([n, p]) => (p ? `${n}\t${p}` : n));
+
+            const note = hasHeader
+                ? `Kolom nama: "${rows.length ? head[nameCol] : ''}"` + (phoneCol > -1 ? `, kolom nomor: "${head[phoneCol]}"` : ', kolom nomor tidak ditemukan')
+                : 'Tanpa baris judul: kolom pertama dianggap nama' + (phoneCol > -1 ? ', kolom kedua dianggap nomor' : '');
+            return { lines, note };
+        };
+
+        $('file').onchange = async (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+
+            const info = $('fileInfo');
+            info.hidden = false;
+            info.className = 'small mb-2';
+
+            try {
+                if (typeof XLSX === 'undefined') throw new Error('Pembaca Excel gagal dimuat. Pastikan ada koneksi internet lalu muat ulang halaman.');
+                const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+                const sheetName = wb.SheetNames[0];
+                // raw: true supaya nomor HP panjang tidak berubah jadi 8.12E+11.
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: '' })
+                    .map((r) => r.map((v) => (typeof v === 'number' ? v.toFixed(0) : v)));
+                const { lines, note } = rowsToLines(rows);
+
+                if (lines.length === 0) throw new Error('Tidak ada nama tamu yang terbaca di sheet "' + sheetName + '".');
+
+                $('names').value = lines.join('\n');
+                info.classList.add('text-success');
+                info.textContent = `${lines.length} tamu diimpor dari "${file.name}" (sheet "${sheetName}"). ${note}.`
+                    + (wb.SheetNames.length > 1 ? ` File punya ${wb.SheetNames.length} sheet; hanya sheet pertama yang dibaca.` : '');
+                if (buildBase($('base').value)) generate();
+            } catch (err) {
+                info.classList.add('text-danger');
+                info.textContent = 'Gagal import: ' + err.message;
+            }
+        };
 
         $('copyAll').onclick = async () => {
             await navigator.clipboard.writeText(result.map((r) => `${r.name}\t${r.link}`).join('\n'));
