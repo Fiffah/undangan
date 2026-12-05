@@ -34,14 +34,6 @@ export const comment = (() => {
     /**
      * @returns {string}
      */
-    const onNullComment = () => {
-        const desc = lang
-            .on('id', '📢 Yuk, share undangan ini biar makin rame komentarnya! 🎉')
-            .on('en', '📢 Let\'s share this invitation to get more comments! 🎉')
-            .get();
-
-        return `<div class="text-center p-4 mx-0 mt-0 mb-3 bg-theme-auto rounded-4 shadow"><p class="fw-bold p-0 m-0" style="font-size: 0.95rem;">${desc}</p></div>`;
-    };
 
     /**
      * @param {string} id 
@@ -216,19 +208,12 @@ export const comment = (() => {
                     await gif.remove(u);
                 }
 
-                if (res.data.lists.length === 0) {
-                    comments.innerHTML = onNullComment();
-                    return res;
-                }
-
                 const flatten = (ii) => ii.flatMap((i) => [i.uuid, ...flatten(i.comments)]);
                 lastRender.splice(0, lastRender.length, ...flatten(res.data.lists));
                 showHide.set('hidden', traverse(res.data.lists, showHide.get('hidden')));
 
                 let data = await card.renderContentMany(res.data.lists);
-                if (res.data.lists.length < pagination.getPer()) {
-                    data += onNullComment();
-                }
+
 
                 util.safeInnerHTML(comments, data);
 
@@ -295,9 +280,6 @@ export const comment = (() => {
         owns.unset(id);
         document.getElementById(id).remove();
 
-        if (comments.children.length === 0) {
-            comments.innerHTML = onNullComment();
-        }
     };
 
     /**

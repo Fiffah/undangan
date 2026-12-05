@@ -1,6 +1,24 @@
 @import url("common.css");
 @import url("animation.css");
 
+:root,
+html[data-bs-theme="light"],
+html[data-bs-theme="dark"] {
+    --cream: #FFF9F0;
+    --green-soft: #E4F2CC;
+    --green: #A8D26B;
+    --green-dark: #6E9E3A;
+    --pink-soft: #FDE3ED;
+    --pink: #F27BA8;
+    --pink-dark: #D9558A;
+    --text: #5A3A4A;
+
+    --bs-body-bg: var(--cream);
+    --bs-body-color: var(--text);
+    --bs-border-color: var(--pink-soft);
+    color-scheme: light;
+}
+
 html {
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
@@ -29,133 +47,12 @@ html {
     object-fit: cover;
 }
 
-html[data-bs-theme="dark"] .btn-transparent {
-    background-color: rgba(var(--bs-dark-rgb), 0.5) !important;
-    backdrop-filter: blur(0.5rem);
-}
-
-html[data-bs-theme="light"] .btn-transparent {
-    background-color: rgba(var(--bs-light-rgb), 0.5) !important;
-    backdrop-filter: blur(0.5rem);
-}
-
 .loading-page {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 1056;
-}
-
-html[data-bs-theme="light"] .color-theme-svg,
-html[data-bs-theme="dark"] .color-theme-svg {
-    color: var(--pastel-cream);
-    background-color: var(--pastel-blue);
-}
-
-/* ===== Pastel theme ===== */
-html[data-bs-theme="light"] {
-    --pastel-cream: #fff6e5;
-    --pastel-blue: #cfe0f5;
-    --pastel-pink: #ff6fa5;
-    --pastel-pink-soft: #ffd6e5;
-    --pastel-green: #b9db6b;
-    --pastel-text: #5a3a4a;
-
-    --bs-body-bg: var(--pastel-cream);
-    --bs-body-color: var(--pastel-text);
-    --bs-primary: var(--pastel-pink);
-    --bs-primary-rgb: 255, 111, 165;
-    --bs-secondary: var(--pastel-green);
-    --bs-secondary-rgb: 185, 219, 107;
-    --bs-light: var(--pastel-blue);
-    --bs-light-rgb: 207, 224, 245;
-    --bs-dark: var(--pastel-pink);
-    --bs-dark-rgb: 255, 111, 165;
-    --bs-white: var(--pastel-cream);
-    --bs-white-rgb: 255, 246, 229;
-    --bs-border-color: var(--pastel-pink-soft);
-}
-
-html[data-bs-theme="dark"] {
-    --pastel-cream: #3a2f3d;
-    --pastel-blue: #2f3b52;
-    --pastel-pink: #ff9cc0;
-    --pastel-pink-soft: #5a3a4f;
-    --pastel-green: #a8c85e;
-    --pastel-text: #ffe9f1;
-
-    --bs-body-bg: var(--pastel-cream);
-    --bs-body-color: var(--pastel-text);
-    --bs-primary: var(--pastel-pink);
-    --bs-primary-rgb: 255, 156, 192;
-    --bs-secondary: var(--pastel-green);
-    --bs-secondary-rgb: 168, 200, 94;
-    --bs-border-color: var(--pastel-pink-soft);
-}
-
-html[data-bs-theme="light"] .bg-light-dark {
-    background-color: var(--pastel-blue);
-}
-
-html[data-bs-theme="dark"] .bg-light-dark {
-    background-color: var(--pastel-blue);
-}
-
-html[data-bs-theme="light"] .bg-white-black {
-    background-color: var(--pastel-cream);
-}
-
-html[data-bs-theme="dark"] .bg-white-black {
-    background-color: var(--pastel-cream);
-}
-
-html[data-bs-theme="light"] .bg-theme-auto {
-    background-color: var(--pastel-cream);
-}
-
-html[data-bs-theme="dark"] .bg-theme-auto {
-    background-color: var(--pastel-pink-soft);
-}
-
-html[data-bs-theme="light"] .text-theme-auto {
-    color: var(--pastel-pink);
-}
-
-html[data-bs-theme="dark"] .text-theme-auto {
-    color: var(--pastel-text);
-}
-
-.btn-primary {
-    --bs-btn-bg: var(--pastel-pink);
-    --bs-btn-border-color: var(--pastel-pink);
-    --bs-btn-color: #fff;
-    --bs-btn-hover-bg: #ff558f;
-    --bs-btn-hover-border-color: #ff558f;
-    --bs-btn-hover-color: #fff;
-    --bs-btn-active-bg: #ff558f;
-    --bs-btn-active-border-color: #ff558f;
-    --bs-btn-active-color: #fff;
-}
-
-.btn-outline-auto {
-    --bs-btn-color: var(--pastel-pink) !important;
-    --bs-btn-border-color: var(--pastel-pink) !important;
-    --bs-btn-hover-color: #fff !important;
-    --bs-btn-hover-bg: var(--pastel-pink) !important;
-    --bs-btn-hover-border-color: var(--pastel-pink) !important;
-    --bs-btn-active-color: #fff !important;
-    --bs-btn-active-bg: var(--pastel-pink) !important;
-    --bs-btn-active-border-color: var(--pastel-pink) !important;
-}
-
-.btn-light {
-    --bs-btn-bg: var(--pastel-pink-soft);
-    --bs-btn-border-color: var(--pastel-pink-soft);
-    --bs-btn-color: var(--pastel-text);
-    --bs-btn-hover-bg: var(--pastel-pink);
-    --bs-btn-hover-border-color: var(--pastel-pink);
-    --bs-btn-hover-color: #fff;
 }
 
 .bg-cover-home {
@@ -199,4 +96,177 @@ svg {
 
 .no-gap-bottom {
     margin-bottom: -0.75rem !important;
+}
+
+html[data-bs-theme] .bg-white-black {
+    background-color: var(--cream);
+    color: var(--text);
+}
+
+html[data-bs-theme] .bg-light-dark {
+    background-color: var(--green-soft);
+    color: var(--text);
+}
+
+html[data-bs-theme] .bg-theme-auto {
+    background-color: #fff;
+    color: var(--text);
+    border: 2px dashed var(--pink);
+}
+
+html[data-bs-theme] .bg-overlay-auto {
+    background-color: rgba(255, 249, 240, 0.75);
+    backdrop-filter: blur(0.25rem);
+}
+
+html[data-bs-theme] .svg-wrapper {
+    background-color: var(--green-soft);
+}
+
+html[data-bs-theme] .color-theme-svg {
+    color: var(--cream);
+}
+
+#home::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 35%;
+    background: linear-gradient(to bottom, transparent, var(--green-soft));
+    pointer-events: none;
+}
+
+#home>.position-relative {
+    z-index: 1;
+}
+
+html[data-bs-theme] .font-esthetic {
+    color: var(--pink-dark);
+}
+
+html[data-bs-theme] .text-theme-auto {
+    color: var(--green-dark);
+    font-weight: 500;
+}
+
+html[data-bs-theme] .text-secondary {
+    color: var(--pink) !important;
+}
+
+html[data-bs-theme] #navbar-menu {
+    background-color: rgba(253, 227, 237, 0.9) !important;
+    backdrop-filter: blur(0.5rem);
+}
+
+html[data-bs-theme] .nav-link {
+    color: var(--pink);
+    opacity: 0.7;
+}
+
+html[data-bs-theme] .nav-link.active,
+html[data-bs-theme] .nav-link:hover {
+    color: var(--pink-dark);
+    opacity: 1;
+}
+
+html[data-bs-theme] .btn-outline-auto {
+    --bs-btn-color: var(--pink-dark);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--pink);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--pink);
+    --bs-btn-hover-border-color: var(--pink);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--pink-dark);
+    --bs-btn-active-border-color: var(--pink-dark);
+}
+
+.btn-primary,
+.btn-light {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--pink);
+    --bs-btn-border-color: var(--pink);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--pink-dark);
+    --bs-btn-hover-border-color: var(--pink-dark);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--pink-dark);
+    --bs-btn-active-border-color: var(--pink-dark);
+}
+
+html[data-bs-theme] .btn-transparent {
+    background-color: rgba(255, 255, 255, 0.7) !important;
+    color: var(--pink-dark);
+    backdrop-filter: blur(0.5rem);
+}
+
+#button-theme {
+    display: none !important;
+}
+
+.img-center-crop.border-light {
+    border-color: #fff !important;
+}
+
+.mouse-animation.border-secondary {
+    border-color: var(--green) !important;
+}
+
+.mouse-animation>.scroll-animation {
+    background-color: var(--green) !important;
+}
+
+html[data-bs-theme] .form-control,
+html[data-bs-theme] .form-select {
+    background-color: #fff;
+    color: var(--text);
+    border-color: var(--pink-soft);
+}
+
+html[data-bs-theme] .form-control:focus,
+html[data-bs-theme] .form-select:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 0.2rem rgba(242, 123, 168, 0.25);
+}
+
+.alert-info {
+    --bs-alert-bg: var(--pink-soft);
+    --bs-alert-color: var(--text);
+    --bs-alert-border-color: var(--pink);
+}
+
+.progress {
+    background-color: var(--pink-soft);
+}
+
+.progress-bar {
+    background-color: var(--pink);
+}
+
+.carousel-indicators [data-bs-target] {
+    background-color: var(--pink);
+}
+
+svg[data-class="animate-love"] {
+    color: var(--pink);
+}
+
+#bride {
+    background-image: repeating-linear-gradient(180deg,
+            var(--green) 0 12px,
+            var(--cream) 12px 36px);
+}
+
+#bride>h2,
+#bride>p {
+    background-color: var(--cream);
+}
+
+#bride [data-aos] {
+    background-color: var(--pink-soft);
+    border-radius: 200px 200px 24px 24px;
+    margin: 0 1.5rem;
+    padding: 1.5rem 1rem;
 }
